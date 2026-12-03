@@ -3,7 +3,7 @@
 # consistency (oracle stack claim, context-only repo).
 name: renovate-approve
 on:
-  pull_request_target:
+  pull_request: # NOT pull_request_target — GitHub blocks it by default in public repos (2026-12-02)
     types: [opened, reopened, synchronize, labeled]
 permissions: {}
 jobs:
