@@ -140,9 +140,10 @@ spec:
       command: ["sh", "-c"]
       args:
         - |
-          set -e
+          set -eo pipefail
           cd ${MOUNT}
-          echo "VERSION=\$(cat process/VERSION)"
+          v=\$(cat process/VERSION)
+          echo "VERSION=\$v"
           # cat each file first: an unreadable file fails here with its name, before sha256sum
           find process -type f | LC_ALL=C sort | while read -r f; do cat "\$f" > /dev/null; done
           find process -type f | LC_ALL=C sort | xargs sha256sum | sed 's/^/SUM /'
