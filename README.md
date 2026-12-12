@@ -77,6 +77,9 @@ mounted read-only):
 
 It is published by the same tag push as the tool image (Dockerfile target `process`, workflow job
 `process`), signed the same way, and CI diffs its listing against `allure_behavior_snippets/process/`.
+On every PR and push to `main`, CI also mounts the freshly built image as an image volume in an
+ephemeral kind cluster and reads every file back as a non-root container
+(`scripts/kind-imagevolume-test.sh`, workflow `process-mount.yml`; runs the same way locally).
 
 ## The tools
 

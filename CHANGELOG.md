@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- CI: the process image is now mounted, not just listed. `scripts/kind-imagevolume-test.sh`
+  (workflow `process-mount.yml`, every PR and push to `main`) builds Dockerfile target `process`,
+  loads it into an ephemeral kind cluster (kind v0.33.0, Kubernetes 1.36, where `ImageVolume` is
+  GA), mounts it as `volumes[].image` read-only at `/mnt/snippets` as agent worker pods do, and
+  asserts as a non-root container that `process/VERSION` is the pyproject version and every file
+  under `allure_behavior_snippets/process/` is readable and byte-identical at the mount. No package
+  or process-text change.
 - Process text, wording only: `RULES.md` and `CONVENTIONS.md` no longer name a process version in
   their own text (the version is the installed package's; `manifest.json` and `/process/VERSION`
   state it). No rule, check or code changes.
