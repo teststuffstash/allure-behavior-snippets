@@ -1,0 +1,29 @@
+# Install the BUILT wheel and smoke-test it on every PR and main push. Why: every other test runs
+# from source inside docker compose, but the wheel's consumers are daemonless CI jobs that
+# `pip install` it — a packaging mistake (process/ text left out, a wrong requires-python, a broken
+# console-script) would otherwise ship silently with the next tag. release-wheel.yml runs the same
+# script on the dist/ it attaches. Python: the floor pyproject declares (^3.11) and .python-version.
+name: wheel-smoke
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+permissions:
+  contents: read
+jobs:
+  wheel-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [ "3.11", "3.15" ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: build wheel + sdist (as release-wheel.yml does)
+        run: pipx run build
+      - name: install the wheel outside the checkout + smoke-test it
+        run: scripts/wheel-smoke.sh dist

@@ -178,6 +178,7 @@ serves the result.
 ```
 python3 -m pytest tests/test_evidence.py tests/test_touched_rules.py tests/test_pack.py tests/test_process_docs.py
 cd tests && python3 -m pytest test_unittests.py     # the SVG snippets (relative report paths)
+pipx run build && scripts/wheel-smoke.sh            # the built wheel, installed outside the checkout
 ```
 
 A release is a `v<version>` tag on `main`: the tag push publishes the wheel and both images. The
