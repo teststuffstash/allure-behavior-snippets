@@ -36,7 +36,7 @@ RUN python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))[
 
 FROM scratch AS process
 
-COPY --from=process-src /out/process/ /process/
+COPY --chmod=0600 --from=process-src /out/process/ /process/
 
 # `final` stays the LAST stage: it is the default target of `docker build .` and compose `build: .`.
 FROM base AS final
