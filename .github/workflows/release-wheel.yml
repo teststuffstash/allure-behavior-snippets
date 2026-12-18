@@ -17,6 +17,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: build wheel + sdist
         run: pipx run build
+      # The same check wheel-smoke.yml runs on PRs, on the exact files attached below: a tag never
+      # attaches a wheel that was not installed outside the checkout and run.
+      - name: smoke-test the built wheel
+        run: scripts/wheel-smoke.sh dist
       - name: create release + attach artifacts
         env:
           GH_TOKEN: ${{ github.token }}
