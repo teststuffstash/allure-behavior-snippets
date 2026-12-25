@@ -7,6 +7,13 @@
   state it). No rule, check or code changes.
 - README describes the current release without version stamps; adds `allure-evidence` and
   `allure-behavior-snippets` usage.
+- CI: the built wheel is now installed and run before anything ships it. `scripts/wheel-smoke.sh`
+  installs `dist/*.whl` into a fresh venv outside the checkout, runs every console script
+  pyproject declares, reads every `process/` file back through `importlib.resources` against the
+  source tree and checks `__version__` and the dist metadata against the pyproject version (the
+  sdist's `process/` listing too). New workflow `wheel-smoke` runs it on PRs and main pushes
+  (Python 3.11 and 3.15); `release-wheel` runs it on the built `dist/` before `gh release create`.
+  Until now every test ran from source, so a packaging mistake would have shipped silently.
 
 ## v0.6.9 — 2026-11-01
 
