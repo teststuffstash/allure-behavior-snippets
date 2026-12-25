@@ -1,0 +1,44 @@
+name: Process image mount
+
+# Mounts the PR's freshly built process image (Dockerfile target `process`) as a Kubernetes image
+# volume in an ephemeral kind cluster and reads every file back through the mount — the way agent
+# worker pods consume ghcr.io/teststuffstash/allure-behavior-snippets-process. docker-publish.yml's
+# `process` job only diffs the exported tar listing; nothing there ever mounts the image. A separate
+# workflow so a failure here never blocks either image's publish. All logic lives in the script, which
+# runs the same way locally: scripts/kind-imagevolume-test.sh
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+env:
+  # kind v0.33.0 — the node image (kindest/node v1.36.4, by digest) is pinned in the script.
+  KIND_VERSION: v0.33.0
+  KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+
+jobs:
+  imagevolume:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install kind ${{ env.KIND_VERSION }}
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/kind" "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  $RUNNER_TEMP/kind" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/kind"
+          "$RUNNER_TEMP/kind" version
+
+      - name: Mount the process image in a kind pod and read it back
+        env:
+          KIND: ${{ runner.temp }}/kind
+        run: scripts/kind-imagevolume-test.sh
